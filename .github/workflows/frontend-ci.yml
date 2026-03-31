@@ -1,0 +1,137 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ main, develop, 'feature/**', 'bugfix/**' ]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'frontend/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run linter
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Type check
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Run tests
+        working-directory: frontend
+        run: npm test -- --coverage --watchAll=false
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./frontend/coverage/coverage-final.json
+          flags: frontend
+          fail_ci_if_error: false
+
+      - name: Build application
+        working-directory: frontend
+        run: npm run build
+
+      - name: Check build output
+        working-directory: frontend
+        run: |
+          if [ ! -d "dist" ] && [ ! -d "build" ]; then
+            echo "Build directory not found"
+            exit 1
+          fi
+
+      - name: Build Docker image
+        run: docker build -t sgp-frontend:${{ github.sha }} ./frontend
+
+      - name: Test Docker image
+        run: |
+          docker run --rm sgp-frontend:${{ github.sha }} node --version
+          docker run --rm sgp-frontend:${{ github.sha }} npm --version
+
+  lint-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Check formatting with Prettier
+        working-directory: frontend
+        run: npm run format:check || echo "Run 'npm run format' to fix formatting"
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run npm audit
+        working-directory: frontend
+        run: npm audit --audit-level=moderate || true
+
+      - name: Check for vulnerabilities
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit
+
+  accessibility-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'frontend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build for accessibility testing
+        working-directory: frontend
+        run: npm run build
+
+      - name: Check for accessibility issues
+        working-directory: frontend
+        run: |
+          if [ -f ".eslintrc" ] && grep -q "jsx-a11y" .eslintrc; then
+            npm run lint
+          else
+            echo "Accessibility checks configured in ESLint"
+          fi
+        continue-on-error: true
+

@@ -1,0 +1,58 @@
+# Code Owners for SGP Repository
+# This file defines teams and individuals responsible for different parts of the codebase.
+# GitHub automatically requests reviews from code owners for PRs affecting their areas.
+
+# Global default
+* @your-org/core-team
+
+# Backend code
+/backend/ @dex-dev @gage-devops
+
+# Backend specific areas
+/backend/src/auth/ @dex-dev
+/backend/src/projects/ @dex-dev
+/backend/src/tasks/ @dex-dev
+/backend/src/users/ @dex-dev
+/backend/prisma/ @dex-dev @dara-data-engineer
+/backend/tests/ @quinn-qa @dex-dev
+
+# Frontend code (in progress)
+/frontend/ @dex-dev @uma-ux-design
+
+# Database
+/prisma/ @dara-data-engineer @gage-devops
+/docs/database/ @dara-data-engineer
+
+# Infrastructure & DevOps
+/.github/workflows/ @gage-devops
+/docker-compose.yml @gage-devops
+/backend/Dockerfile @gage-devops
+/frontend/Dockerfile @gage-devops
+/docs/deployment/ @gage-devops
+
+# Architecture
+/docs/architecture/ @aria-architect
+/docs/api/ @aria-architect @dex-dev
+
+# Documentation
+/docs/ @morgan-pm @river-sm
+/README.md @gage-devops @morgan-pm
+/CONTRIBUTING.md @gage-devops
+/docs/prd/ @morgan-pm
+/docs/sprints/ @river-sm
+
+# Configuration & CI/CD
+/.github/ @gage-devops
+/.env* @gage-devops
+/core-config.yaml @gage-devops
+
+# Quality assurance
+/docs/quality/ @quinn-qa
+/backend/jest.config.js @quinn-qa
+/frontend/jest.config.js @quinn-qa
+
+# Testing files
+**/test.ts @quinn-qa @dex-dev
+**/spec.ts @quinn-qa @dex-dev
+**/test.js @quinn-qa @dex-dev
+**/spec.js @quinn-qa @dex-dev

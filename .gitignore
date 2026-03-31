@@ -1,0 +1,89 @@
+
+
+# Environment & Secrets (AIOS)
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+backend/.env
+backend/.env.local
+frontend/.env
+frontend/.env.local
+
+# Dependencies (AIOS)
+node_modules/
+node_modules
+backend/node_modules/
+frontend/node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Build & Logs (AIOS)
+dist/
+build/
+*.log
+logs/
+backend/dist/
+backend/build/
+backend/coverage/
+frontend/dist/
+frontend/build/
+frontend/coverage/
+
+# IDE & OS (AIOS)
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/
+*.sublime-workspace
+*.sublime-project
+
+# AIOS Local (AIOS)
+.aios-core/local/
+.claude/settings.local.json
+.aios/install-log.txt
+
+# Backend specific
+backend/.eslintcache
+backend/jest-coverage/
+backend/node_modules/
+backend/.prisma/
+
+# Frontend specific
+frontend/.eslintcache
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+
+# Docker
+.docker/
+docker-compose.local.yml
+
+# OS and IDE
+.vscode/settings.json
+.idea/
+*.sublime-project
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+
+# Temp files
+*.tmp
+*.temp
+*~
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# CI/CD
+.github/workflows/logs/
