@@ -1,63 +1,148 @@
 version: '3.8'
 
+# SGP Stack - Development Configuration
+# Services:
+#   - db: PostgreSQL 15 database
+#   - backend: Node.js Express API (port 3001)
+#   - frontend: React application (port 3000)
+#   - adminer: Database UI (port 8080)
+#
+# Usage:
+#   docker-compose up              # Start all services
+#   docker-compose up db backend   # Start specific services
+#   docker-compose down            # Stop all services
+#   docker-compose down -v         # Stop and remove volumes
+#
+# Environment:
+#   - Copy .env.example to .env before running
+#   - Database credentials in backend/.env
+#   - Frontend config in frontend/.env
+
 services:
+  # PostgreSQL Database
   db:
     image: postgres:15-alpine
     container_name: sgp-db
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: sgp
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-sgp}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - sgp-network
+    labels:
+      com.example.description: "PostgreSQL database for SGP"
 
+  # Node.js Express Backend
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        NODE_ENV: development
     container_name: sgp-api
+    restart: unless-stopped
     environment:
-      DATABASE_URL: "postgresql://postgres:postgres@db:5432/sgp"
-      NODE_ENV: development
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      NODE_ENV: ${NODE_ENV:-development}
+      DATABASE_URL: "postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres}@db:5432/${DB_NAME:-sgp}"
       JWT_SECRET: ${JWT_SECRET:-your-secret-key-change-in-prod}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       PORT: 3001
-      API_BASE_URL: "http://localhost:3001/v1"
-      LOG_LEVEL: debug
+      API_BASE_URL: "${API_BASE_URL:-http://localhost:3001}"
+      FRONTEND_URL: "${FRONTEND_URL:-http://localhost:3000}"
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
     ports:
       - "3001:3001"
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./backend/src:/app/src
-      - ./backend/prisma:/app/prisma
+      - ./backend/src:/app/src:delegated
+      - ./backend/prisma:/app/prisma:delegated
+      - ./backend/node_modules:/app/node_modules
     command: npm run dev
     networks:
       - sgp-network
+    labels:
+      com.example.description: "Express API server"
 
+  # React Frontend (optional, in development)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sgp-ui
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      REACT_APP_API_URL: "${API_BASE_URL:-http://localhost:3001}"
+      REACT_APP_LOG_LEVEL: ${LOG_LEVEL:-debug}
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend/src:/app/src:delegated
+      - ./frontend/public:/app/public:delegated
+      - ./frontend/node_modules:/app/node_modules
+    command: npm start
+    networks:
+      - sgp-network
+    labels:
+      com.example.description: "React frontend application"
+
+  # Database UI (Adminer)
   adminer:
-    image: adminer
+    image: adminer:latest
     container_name: sgp-adminer
+    restart: unless-stopped
     ports:
       - "8080:8080"
     depends_on:
       - db
     networks:
       - sgp-network
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    labels:
+      com.example.description: "Database management UI"
+
+  # Redis Cache (optional, for future use)
+  redis:
+    image: redis:7-alpine
+    container_name: sgp-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sgp-network
+    labels:
+      com.example.description: "Redis cache store"
 
 volumes:
   postgres_data:
+    driver: local
+  redis_data:
+    driver: local
 
 networks:
   sgp-network:
     name: sgp-network
+    driver: bridge
