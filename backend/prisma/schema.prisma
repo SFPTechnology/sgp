@@ -24,6 +24,7 @@ model User {
 
   // Relations
   projects      Project[]
+  documents     Document[]
   apiCredits    ApiCredit[]
   auditLogs     AuditLog[]
   exportHistory ExportHistory[]
@@ -53,6 +54,7 @@ model Project {
 
   // Relations
   metadata        ProjectMetadata?
+  documents       Document[]
   phases          Phase[]
   questions       Question[]
   answers         Answer[]
@@ -95,6 +97,44 @@ model ProjectMetadata {
   updatedAt       DateTime @updatedAt
 
   @@map("project_metadata")
+}
+
+// ============================================================================
+// DOCUMENTS (5W2H Document Generation)
+// ============================================================================
+
+model Document {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  format          DocumentFormat   // PDF or DOCX
+  filePath        String   @db.VarChar(500) // Supabase Storage path
+  fileName        String   @db.VarChar(255) // scope-{projectId}-{timestamp}.pdf
+  fileSize        Int              // in bytes
+
+  version         Int      @default(1) // Document version counter
+  generatedAt     DateTime @default(now())
+
+  // Audit trail
+  ipAddress       String?  @db.VarChar(45)
+  userAgent       String?  @db.Text
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("documents")
+}
+
+enum DocumentFormat {
+  PDF
+  DOCX
 }
 
 // ============================================================================

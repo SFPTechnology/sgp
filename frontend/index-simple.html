@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SGP - Sistema de Gerenciamento de Projetos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50">
+    <div id="root" class="min-h-screen flex items-center justify-center">
+        <div class="max-w-2xl w-full mx-4">
+            <!-- Story 1.1: Setup Form -->
+            <div id="setupForm" class="bg-white rounded-lg shadow-md p-8 space-y-6">
+                <div class="border-b pb-4">
+                    <h1 class="text-3xl font-bold text-gray-900">SGP</h1>
+                    <h2 class="text-xl font-semibold text-gray-700 mt-2">Novo Projeto</h2>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">Nome do Projeto *</label>
+                    <input type="text" id="projectName" placeholder="Ex: Modernização do Sistema ERP"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">Descrição Breve *</label>
+                    <textarea id="description" placeholder="Descrição do projeto" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">Objetivo do Projeto *</label>
+                    <textarea id="objective" placeholder="Objetivo principal" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <button onclick="nextForm()" class="w-full px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                    Próxima Etapa
+                </button>
+            </div>
+
+            <!-- Story 1.2: 5W2H Form (Hidden initially) -->
+            <div id="form5w2h" class="hidden bg-white rounded-lg shadow-md p-8 space-y-6">
+                <div class="border-b pb-4">
+                    <h2 class="text-2xl font-bold text-gray-900">5W2H - Detalhes do Projeto</h2>
+                    <p class="text-sm text-gray-600 mt-1">Responda as sete perguntas essenciais</p>
+                </div>
+
+                <!-- O QUÊ? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">O QUÊ? *</label>
+                    <textarea id="what" placeholder="Descrever o que será feito" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <!-- POR QUÊ? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">POR QUÊ? *</label>
+                    <textarea id="why" placeholder="Justificativa do negócio" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <!-- QUANDO? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">QUANDO? *</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="date" id="startDate" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <input type="date" id="endDate" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                </div>
+
+                <!-- ONDE? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">ONDE? (Localização) *</label>
+                    <input type="text" id="where" placeholder="São Paulo, SP"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+
+                <!-- QUEM? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">QUEM? (Stakeholders) *</label>
+                    <div class="border border-gray-300 rounded-lg p-4 space-y-2">
+                        <label class="flex items-center"><input type="checkbox" name="who" value="ceo" /> <span class="ml-2">CEO</span></label>
+                        <label class="flex items-center"><input type="checkbox" name="who" value="cto" /> <span class="ml-2">CTO</span></label>
+                        <label class="flex items-center" checked><input type="checkbox" name="who" value="pm" checked /> <span class="ml-2">Project Manager</span></label>
+                        <label class="flex items-center"><input type="checkbox" name="who" value="sales" /> <span class="ml-2">Sales Manager</span></label>
+                    </div>
+                </div>
+
+                <!-- COMO? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">COMO? (Abordagem) *</label>
+                    <textarea id="how" placeholder="Agile com sprints de 2 semanas" rows="3"
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+
+                <!-- QUANTO? -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-900">QUANTO? (Orçamento) *</label>
+                    <div class="flex items-center gap-2">
+                        <span class="text-lg font-semibold">$</span>
+                        <input type="number" id="howMuch" placeholder="50000.00" step="0.01"
+                            class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        <span class="text-sm font-medium">USD</span>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 pt-6">
+                    <button onclick="backForm()" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-900 font-medium hover:bg-gray-50">
+                        Voltar
+                    </button>
+                    <button onclick="submitForm()" class="flex-1 px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                        Salvar e Continuar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Success Message -->
+            <div id="successMsg" class="hidden bg-white rounded-lg shadow-md p-8">
+                <div class="text-center space-y-4">
+                    <div class="text-5xl">✅</div>
+                    <h2 class="text-2xl font-bold text-green-600">Projeto Criado com Sucesso!</h2>
+                    <p class="text-gray-600">Seu projeto foi salvo com todos os detalhes 5W2H.</p>
+                    <button onclick="resetForm()" class="mt-6 px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                        Criar Novo Projeto
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function nextForm() {
+            const name = document.getElementById('projectName').value;
+            const desc = document.getElementById('description').value;
+            const obj = document.getElementById('objective').value;
+
+            if (!name || !desc || !obj) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            document.getElementById('setupForm').classList.add('hidden');
+            document.getElementById('form5w2h').classList.remove('hidden');
+        }
+
+        function backForm() {
+            document.getElementById('setupForm').classList.remove('hidden');
+            document.getElementById('form5w2h').classList.add('hidden');
+        }
+
+        function submitForm() {
+            const formData = {
+                what: document.getElementById('what').value,
+                why: document.getElementById('why').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                where: document.getElementById('where').value,
+                who: Array.from(document.querySelectorAll('input[name="who"]:checked')).map(e => e.value),
+                how: document.getElementById('how').value,
+                howMuch: parseFloat(document.getElementById('howMuch').value)
+            };
+
+            console.log('Dados 5W2H:', formData);
+            document.getElementById('form5w2h').classList.add('hidden');
+            document.getElementById('successMsg').classList.remove('hidden');
+        }
+
+        function resetForm() {
+            document.getElementById('setupForm').classList.remove('hidden');
+            document.getElementById('successMsg').classList.add('hidden');
+            document.getElementById('projectName').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('objective').value = '';
+            // Reset 5W2H fields
+            document.querySelectorAll('#form5w2h input, #form5w2h textarea').forEach(el => el.value = '');
+        }
+    </script>
+</body>
+</html>

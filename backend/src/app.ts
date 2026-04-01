@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import dotenv from 'dotenv';
 import { logger } from './config/database';
 import projectRoutes from './routes/projectRoutes';
+import form5w2hRoutes from './routes/form5w2hRoutes';
+import documentRoutes from './routes/documentRoutes';
 
 // Load environment variables
 dotenv.config();
@@ -31,6 +33,8 @@ app.get('/health', (req: Request, res: Response) => {
 
 // API routes
 app.use('/api/projects', projectRoutes);
+app.use('/api/projects/5w2h', form5w2hRoutes);
+app.use('/api/documents', documentRoutes);
 
 // 404 handler
 app.use((req: Request, res: Response) => {

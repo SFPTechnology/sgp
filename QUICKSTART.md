@@ -1,11 +1,14 @@
-# Quick Start Guide
+# 🚀 Quick Start Guide - SGP Frontend
+
+**Status:** Sprint 1 - Stories 1.1 + 1.2 Implementadas ✅  
+**Data:** 2026-03-31
 
 Get SGP running locally in minutes.
 
 ## Prerequisites
 
-- **Docker** & **Docker Compose** (recommended)
-- OR **Node.js 18+** and **PostgreSQL 15+** (for local setup)
+- **Node.js 18+** (npm)
+- **Docker** & **Docker Compose** (para backend + database - opcional)
 - **Git**
 
 ## Option 1: Docker Compose (Recommended)
